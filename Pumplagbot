@@ -1,0 +1,82 @@
+import os
+from telegram import Update, Bot
+from telegram.ext import Updater, CommandHandler, CallbackContext, JobQueue
+import random
+
+# Pega o token do bot da variável de ambiente
+TOKEN = os.getenv("TELEGRAM_TOKEN")
+GROUP_ID = os.getenv("GROUP_ID")  # opcional, se quiser enviar mensagens automáticas pra um grupo específico
+
+# Lista de riddles
+RIDDLES = [
+    "I’m everywhere but nowhere. What am I? 🤔",
+    "The more you take, the more you leave behind. What am I? 👣",
+    "I speak without a mouth and hear without ears. What am I? 🧩"
+]
+
+# Lista de memes (coloque URLs de imagens ou links de memes)
+MEMES = [
+    "https://i.imgur.com/abcd1234.jpg",
+    "https://i.imgur.com/efgh5678.jpg",
+    "https://i.imgur.com/ijkl9012.jpg"
+]
+
+# Função de boas-vindas
+def start(update: Update, context: CallbackContext):
+    update.message.reply_text(
+        "Welcome to **PUMPLAG**! ⚡\nGet ready for hype, chaos, and exclusive fun before the token even exists!"
+    )
+
+# Comando de hype diário
+def daily(update: Update, context: CallbackContext):
+    update.message.reply_text(
+        "Day X: The PUMPLAG hype continues… stay alert, OGs! 🚀"
+    )
+
+# Comando de riddles
+def riddle(update: Update, context: CallbackContext):
+    update.message.reply_text(random.choice(RIDDLES))
+
+# Comando de memes
+def meme(update: Update, context: CallbackContext):
+    update.message.reply_photo(photo=random.choice(MEMES))
+
+# Comando de about
+def about(update: Update, context: CallbackContext):
+    update.message.reply_text(
+        "Official PUMPLAG Bot 🤖\nBringing you chaos, hype, and fun before the token exists!"
+    )
+
+# Comando de regras
+def rules(update: Update, context: CallbackContext):
+    update.message.reply_text(
+        "1️⃣ Respect everyone\n2️⃣ No spam\n3️⃣ Enjoy the hype!\nStay tuned for epic moments 😎"
+    )
+
+# Mensagem automática diária (opcional, envia pra um grupo específico)
+def send_daily_hype(context: CallbackContext):
+    if GROUP_ID:
+        context.bot.send_message(chat_id=GROUP_ID, text="Day X: The PUMPLAG hype continues… stay alert, OGs! 🚀")
+
+def main():
+    updater = Updater(TOKEN, use_context=True)
+    dp = updater.dispatcher
+
+    # Adiciona comandos
+    dp.add_handler(CommandHandler("start", start))
+    dp.add_handler(CommandHandler("daily", daily))
+    dp.add_handler(CommandHandler("riddle", riddle))
+    dp.add_handler(CommandHandler("meme", meme))
+    dp.add_handler(CommandHandler("about", about))
+    dp.add_handler(CommandHandler("rules", rules))
+
+    # JobQueue para mensagem automática diária (uma vez por dia)
+    jq = updater.job_queue
+    if GROUP_ID:
+        jq.run_daily(send_daily_hype, time=datetime.time(hour=12, minute=0, second=0))  # 12:00 UTC, ajuste se quiser
+
+    updater.start_polling()
+    updater.idle()
+
+if __name__ == "__main__":
+    main()
