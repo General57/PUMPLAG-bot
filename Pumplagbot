@@ -4,7 +4,7 @@ from telegram.ext import Updater, CommandHandler, CallbackContext, JobQueue
 import random
 
 # Pega o token do bot da variável de ambiente
-TOKEN = os.getenv("TELEGRAM_TOKEN")
+TOKEN = os.getenv("8360073973:AAHqH9Xgx7ldthqct8_vdXGtGXcsqUsgT-o")
 GROUP_ID = os.getenv("GROUP_ID")  # opcional, se quiser enviar mensagens automáticas pra um grupo específico
 
 # Lista de riddles
